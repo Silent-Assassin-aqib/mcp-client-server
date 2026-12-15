@@ -141,4 +141,33 @@ print(r.content[0].text)   # The report details the state of a 20m condenser tow
 
 A wrong input, such as `doc_id` = `nope.txt`, returns `isError=True` with a "not found" message.
 
-Still TODO: `list_prompts`, `get_prompt`, `read_resource`.
+---
+
+## T3: Resources and a prompt
+
+**Server** (`mcp_server.py`)
+
+| Type | Name | What it does |
+|---|---|---|
+| Resource | `docs://documents` | Returns the list of document ids (JSON) |
+| Resource | `docs://documents/{doc_id}` | Returns the text of one document |
+| Prompt | `format` | Ready-made instruction: rewrite a document in Markdown |
+| Prompt | `summarize` | Ready-made instruction: summarize a document in a few points (read only) |
+
+**Client** (`mcp_client.py`) - the last three methods:
+
+- `read_resource(uri)` reads a resource. JSON is parsed into a Python object, anything else comes back as text.
+- `list_prompts()` lists the server's prompts.
+- `get_prompt(name, args)` returns a prompt with its arguments filled in, e.g. `{"doc_id": "plan.md"}`.
+
+### Try it
+
+```powershell
+uv run mcp dev mcp_server.py     # Inspector: Resources and Prompts tabs
+uv run main.py
+```
+
+- `Tell me about @report.pdf` puts the document into the prompt, with no tool call.
+  Leave a space before punctuation (`@report.pdf ?`), or the document is not found.
+- `/format plan.md` runs the `format` prompt. Press Space (not Enter) to pick the document.
+- `/summarize report.pdf` runs the `summarize` prompt the same way.
