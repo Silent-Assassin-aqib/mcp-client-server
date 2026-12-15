@@ -6,25 +6,32 @@ from contextlib import AsyncExitStack
 
 from mcp_client import MCPClient
 from core.claude import Claude
+from core.claude_cli import ClaudeCLI
 
 from core.cli_chat import CliChat
 from core.cli import CliApp
 
 load_dotenv()
 
-# Anthropic Config
+# Claude Config
+# CLAUDE_BACKEND=cli (default): use the Claude Code CLI and its login, no API key.
+# CLAUDE_BACKEND=api: use the Anthropic API, needs ANTHROPIC_API_KEY.
+claude_backend = os.getenv("CLAUDE_BACKEND", "cli").strip().lower()
 claude_model = os.getenv("CLAUDE_MODEL", "")
 anthropic_api_key = os.getenv("ANTHROPIC_API_KEY", "")
 
-
-assert claude_model, "Error: CLAUDE_MODEL cannot be empty. Update .env"
-assert anthropic_api_key, (
-    "Error: ANTHROPIC_API_KEY cannot be empty. Update .env"
-)
+if claude_backend == "api":
+    assert claude_model, "Error: CLAUDE_MODEL cannot be empty. Update .env"
+    assert anthropic_api_key, (
+        "Error: ANTHROPIC_API_KEY cannot be empty. Update .env"
+    )
 
 
 async def main():
-    claude_service = Claude(model=claude_model)
+    if claude_backend == "api":
+        claude_service = Claude(model=claude_model)
+    else:
+        claude_service = ClaudeCLI(model=claude_model)
 
     server_scripts = sys.argv[1:]
     clients = {}

@@ -109,3 +109,36 @@ To fully implement the MCP features:
 ### Linting and Typing Check
 
 There are no lint or type checks implemented.
+
+
+
+---
+
+## T2: MCP client
+
+In `mcp_client.py`, two client methods were implemented:
+
+- `list_tools()` asks the server which tools it has.
+- `call_tool(name, input)` runs one tool on the server and returns the result.
+
+The test code at the bottom now prints the tool list. On Windows it also waits half a second
+before exiting, which hides a harmless `I/O operation on closed pipe` message.
+
+### Run it
+
+```powershell
+uv run mcp_client.py
+```
+
+Expected: a list with the tools `read_doc_contents` and `edit_document`.
+
+To test `call_tool`, add this inside `main()`:
+
+```python
+r = await client.call_tool("read_doc_contents", {"doc_id": "report.pdf"})
+print(r.content[0].text)   # The report details the state of a 20m condenser tower.
+```
+
+A wrong input, such as `doc_id` = `nope.txt`, returns `isError=True` with a "not found" message.
+
+Still TODO: `list_prompts`, `get_prompt`, `read_resource`.
