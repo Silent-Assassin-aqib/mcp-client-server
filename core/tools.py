@@ -85,6 +85,10 @@ class ToolManager:
                     item.text for item in items if isinstance(item, TextContent)
                 ]
                 content_json = json.dumps(content_list)
+                # Show every tool call, so a reply like "Done!" can be checked.
+                _failed = bool(tool_output and tool_output.isError)
+                print(f"[tool] {tool_name} {json.dumps(tool_input)[:120]} -> "
+                      f"{'ERROR' if _failed else 'ok'}")
                 tool_result_part = cls._build_tool_result_part(
                     tool_use_id,
                     content_json,

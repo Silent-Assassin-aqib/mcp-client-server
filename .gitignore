@@ -3,3 +3,9 @@ __pycache__
 .venv
 .DS_Store
 app.egg-info/
+
+
+.google_token.json
+google_client_secret.json
+client_secret*.json
+google-client-secret*.json
